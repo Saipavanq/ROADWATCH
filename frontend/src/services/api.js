@@ -38,6 +38,11 @@ api.interceptors.response.use(
             const newToken = data.data.accessToken;
             api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
             original.headers['Authorization'] = `Bearer ${newToken}`;
+            const stored = JSON.parse(localStorage.getItem('roadwatch-auth') || '{}');
+            if (stored.state) {
+              stored.state.accessToken = newToken;
+              localStorage.setItem('roadwatch-auth', JSON.stringify(stored));
+            }
             return api(original);
           }
         }

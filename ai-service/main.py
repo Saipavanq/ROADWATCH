@@ -14,7 +14,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # ── Logging Configuration ─────────────────────────────────────
 logging.basicConfig(
@@ -67,8 +67,8 @@ class HealthResponse(BaseModel):
     version: str
 
 class PredictRequest(BaseModel):
-    current_health_score: float
-    last_repair_age_days: int
+    current_health_score: float = Field(ge=0, le=100)
+    last_repair_age_days: int = Field(ge=0)
     traffic_volume: str = "medium" # low, medium, high
 
 class PredictResponse(BaseModel):

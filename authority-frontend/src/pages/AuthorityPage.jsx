@@ -41,11 +41,13 @@ export default function AuthorityPage() {
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+    if (isAuthenticated() && (user?.role === 'authority' || user?.role === 'admin')) {
+      fetchDashboard();
+    }
+  }, [fetchDashboard, isAuthenticated, user?.role]);
 
   // Guard: only authority or admin
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated()) return <Navigate to="/login" replace />;
   if (user?.role !== 'authority' && user?.role !== 'admin') {
     return (
       <div className="authority-page">

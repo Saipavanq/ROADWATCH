@@ -51,8 +51,24 @@ exports.createComplaint = asyncHandler(async (req, res, next) => {
       title, description,
     } = req.body;
 
-    if (!latitude || !longitude)
+    if (latitude === undefined || longitude === undefined)
       return res.status(400).json({ success: false, message: 'Location (lat/lng) is required' });
+
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 ||
+        !Number.isFinite(lng) || lng < -180 || lng > 180) {
+      return res.status(400).json({ success: false, message: 'Invalid latitude or longitude' });
+    }
+
+    const allowedIssueTypes = ['pothole', 'crack', 'waterlogging', 'broken_divider', 'missing_signage', 'streetlight_failure', 'encroachment', 'other'];
+    const allowedSeverities = ['low', 'medium', 'high', 'critical'];
+    if (!allowedIssueTypes.includes(issue_type)) {
+      return res.status(400).json({ success: false, message: 'Invalid issue type' });
+    }
+    if (!allowedSeverities.includes(severity)) {
+      return res.status(400).json({ success: false, message: 'Invalid severity' });
+    }
 
     let parentComplaintId = null;
     const duplicate = await checkDuplicate(parseFloat(latitude), parseFloat(longitude), issue_type);
@@ -161,8 +177,10 @@ exports.listComplaints = asyncHandler(async (req, res, next) => {
       whereClause += ` AND c.user_id = $${params.length}`;
     }
 
-    const offset = (parseInt(page) - 1) * parseInt(limit);
-    params.push(parseInt(limit), offset);
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(limit) || 20));
+    const offset = (safePage - 1) * safeLimit;
+    params.push(safeLimit, offset);
 
     const { rows } = await query(
       `SELECT c.*,
@@ -184,7 +202,7 @@ exports.listComplaints = asyncHandler(async (req, res, next) => {
 
     res.json({
       success: true,
-      data: { complaints: rows, pagination: { total, page: parseInt(page), limit: parseInt(limit), pages: Math.ceil(total / parseInt(limit)) } },
+      data: { complaints: rows, pagination: { total, page: safePage, limit: safeLimit, pages: Math.ceil(total / safeLimit) } },
     });
 });
 
