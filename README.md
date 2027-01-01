@@ -13,6 +13,14 @@ RoadWatch is a comprehensive web platform for citizens to report road infrastruc
 - **Backend:** Node.js, Express, PostgreSQL (with pg client), Socket.io for realtime updates
 - **AI Service:** Python, FastAPI, Uvicorn, Pillow
 
+## Project Structure
+- `frontend/` contains the citizen-facing React application.
+- `authority-frontend/` contains the authority-facing React application.
+- `backend/src/app.js` composes the HTTP app from middleware, route modules, and shared error handling; `backend/server.js` starts the HTTP and Socket.IO servers.
+- `backend/src/controllers/`, `services/`, and `models/` contain request handlers, domain operations, and database access respectively.
+- `backend/src/jobs/` contains scheduled work, while `backend/src/socket/` owns realtime transport setup.
+- `ai-service/` contains the independent FastAPI service, and `database/` contains schema and migration SQL.
+
 ## Quick Start
 1. **Database Setup**
    Ensure PostgreSQL is installed locally. Run `backend/setupDb.js` or manually execute the SQL scripts in `database/` against a new database named `roadwatch`.
